@@ -1,0 +1,522 @@
+swagger: "2.0"
+info:
+  description: "API documentation for the item detail challenge"
+  version: "1.0.0"
+  title: "Application API Docs"
+basePath: "/api"
+schemes:
+  - "http"
+consumes:
+  - "application/json"
+produces:
+  - "application/json"
+
+tags:
+  - name: "Status"
+    description: "Server status"
+  - name: "Items"
+    description: "Item management"
+  - name: "Reviews"
+    description: "Item reviews"
+
+paths:
+  /status:
+    get:
+      tags:
+        - "Status"
+      summary: "Retrieve server status"
+      operationId: "viewStatus"
+      responses:
+        "200":
+          description: "Success"
+          schema:
+            $ref: "#/definitions/StatusResponse"
+          examples:
+            application/json:
+              status: "up"
+              hostname: "DESKTOP-123"
+              app-name: "Item Detail API"
+              version: "1.0.0"
+              started_at: "2026-04-22 10:00:00"
+
+  /items:
+    get:
+      tags:
+        - "Items"
+      summary: "List items"
+      operationId: "listItems"
+      parameters:
+        - name: "offset"
+          in: "query"
+          required: false
+          type: "integer"
+          default: 0
+          description: "Number of records to skip"
+        - name: "limit"
+          in: "query"
+          required: false
+          type: "integer"
+          default: 10
+          description: "Maximum number of records to return"
+      responses:
+        "200":
+          description: "Success"
+          schema:
+            $ref: "#/definitions/ItemListResponse"
+          examples:
+            application/json:
+              items:
+                - id: "b7f92057-18a0-4c12-a4e8-f3ff50e2c101"
+                  title: "Notebook Gamer"
+                  price: 4999.9
+                  currency: "BRL"
+                  photos:
+                    - "https://example.com/notebook-1.jpg"
+                    - "https://example.com/notebook-2.jpg"
+                  rating: 4.8
+              pagination:
+                offset: 0
+                limit: 10
+                total: 1
+                has_next: false
+                has_prev: false
+
+    post:
+      tags:
+        - "Items"
+      summary: "Create item"
+      operationId: "createItem"
+      parameters:
+        - in: "body"
+          name: "body"
+          required: true
+          schema:
+            $ref: "#/definitions/ItemPayload"
+      responses:
+        "201":
+          description: "Item created"
+          schema:
+            $ref: "#/definitions/ItemDetailResponse"
+          examples:
+            application/json:
+              id: "b7f92057-18a0-4c12-a4e8-f3ff50e2c101"
+              created_at: "22/04/2026 10:10:00"
+              updated_at: "22/04/2026 10:10:00"
+              title: "Notebook Gamer"
+              price: "4999.90"
+              currency: "BRL"
+              photos:
+                - "https://example.com/notebook-1.jpg"
+                - "https://example.com/notebook-2.jpg"
+              seller_id: "seller-123"
+              stock: 8
+              description: "Notebook com 16GB RAM e RTX"
+              category_id: "c3a4d427-ef4f-49d2-9d9f-3c9306d1e888"
+
+  /items/{id}:
+    get:
+      tags:
+        - "Items"
+      summary: "Get item detail"
+      operationId: "getItemDetail"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          type: "string"
+          description: "Item id"
+      responses:
+        "200":
+          description: "Item detail"
+          schema:
+            $ref: "#/definitions/ItemMainResponse"
+          examples:
+            application/json:
+              item:
+                id: "b7f92057-18a0-4c12-a4e8-f3ff50e2c101"
+                created_at: "22/04/2026 10:10:00"
+                updated_at: "22/04/2026 10:15:00"
+                title: "Notebook Gamer"
+                price: "4999.90"
+                currency: "BRL"
+                photos:
+                  - "https://example.com/notebook-1.jpg"
+                  - "https://example.com/notebook-2.jpg"
+                category_id: "c3a4d427-ef4f-49d2-9d9f-3c9306d1e888"
+                seller_id: "seller-123"
+                stock: 8
+                description: "Notebook com 16GB RAM e RTX"
+              seller:
+                id: "seller-123"
+                nickname: "Loja Tech Brasil"
+                seller_level: "MercadoLider Gold"
+                official_store: true
+                sales_completed: 1543
+                positive_rating: 4.8
+                location:
+                  city: "Sao Paulo"
+                  state: "SP"
+              related_items:
+                - id: "f1192057-18a0-4c12-a4e8-f3ff50e2c999"
+                  title: "Mouse Gamer"
+                  price: 199.9
+                  currency: "BRL"
+                  photos:
+                    - "https://example.com/mouse-1.jpg"
+              category:
+                id: "c3a4d427-ef4f-49d2-9d9f-3c9306d1e888"
+                name: "Eletronicos"
+              reviews:
+                summary:
+                  average: 4.5
+                  count: 2
+                items:
+                  - id: "9de10449-d3d6-4a2a-ae2c-3f6b5d6f1222"
+                    created_at: "22/04/2026 10:20:00"
+                    updated_at: "22/04/2026 10:20:00"
+                    author: "Taynna"
+                    comment: "Muito bom"
+                    rating: 4.5
+                    item_id: "b7f92057-18a0-4c12-a4e8-f3ff50e2c101"
+        "404":
+          description: "Item not found"
+
+    put:
+      tags:
+        - "Items"
+      summary: "Update item"
+      operationId: "updateItem"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          type: "string"
+          description: "Item id"
+        - in: "body"
+          name: "body"
+          required: true
+          schema:
+            $ref: "#/definitions/ItemPayload"
+      responses:
+        "200":
+          description: "Item updated"
+          schema:
+            $ref: "#/definitions/ItemDetailResponse"
+          examples:
+            application/json:
+              id: "b7f92057-18a0-4c12-a4e8-f3ff50e2c101"
+              created_at: "22/04/2026 10:10:00"
+              updated_at: "22/04/2026 10:15:00"
+              title: "Notebook Gamer Atualizado"
+              price: "4799.90"
+              currency: "BRL"
+              photos:
+                - "https://example.com/notebook-1.jpg"
+              seller_id: "seller-123"
+              stock: 5
+              description: "Notebook atualizado"
+              category_id: "c3a4d427-ef4f-49d2-9d9f-3c9306d1e888"
+        "404":
+          description: "Item not found"
+
+    delete:
+      tags:
+        - "Items"
+      summary: "Delete item"
+      operationId: "deleteItem"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          type: "string"
+          description: "Item id"
+      responses:
+        "204":
+          description: "Item deleted"
+        "404":
+          description: "Item not found"
+
+  /items/{id}/review:
+    post:
+      tags:
+        - "Reviews"
+      summary: "Create review for item"
+      operationId: "createReview"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          type: "string"
+          description: "Item id"
+        - in: "body"
+          name: "body"
+          required: true
+          schema:
+            $ref: "#/definitions/ReviewPayload"
+      responses:
+        "201":
+          description: "Review created"
+          schema:
+            $ref: "#/definitions/ReviewResponse"
+          examples:
+            application/json:
+              id: "9de10449-d3d6-4a2a-ae2c-3f6b5d6f1222"
+              author: "Taynna"
+              comment: "Muito bom"
+              rating: 4.5
+              item_id: "b7f92057-18a0-4c12-a4e8-f3ff50e2c101"
+              created_at: "2026-04-22T10:20:00"
+        "404":
+          description: "Item not found"
+
+definitions:
+  StatusResponse:
+    type: "object"
+    properties:
+      status:
+        type: "string"
+        example: "up"
+      hostname:
+        type: "string"
+        example: "DESKTOP-123"
+      app-name:
+        type: "string"
+        example: "mercado-livre"
+      version:
+        type: "string"
+        example: "0.0.1"
+      started_at:
+        type: "string"
+        example: "2026-04-22 10:00:00"
+
+  ItemPayload:
+    type: "object"
+    required:
+      - "title"
+      - "price"
+      - "currency"
+      - "photos"
+      - "category_name"
+      - "seller_id"
+      - "stock"
+      - "description"
+    properties:
+      title:
+        type: "string"
+        example: "Notebook Gamer"
+      price:
+        type: "number"
+        format: "float"
+        example: 4999.90
+      currency:
+        type: "string"
+        example: "BRL"
+      photos:
+        type: "array"
+        items:
+          type: "string"
+        example:
+          - "https://example.com/notebook-1.jpg"
+          - "https://example.com/notebook-2.jpg"
+      category_name:
+        type: "string"
+        example: "Eletronicos"
+      seller_id:
+        type: "string"
+        example: "seller-123"
+      stock:
+        type: "integer"
+        example: 8
+      description:
+        type: "string"
+        example: "Notebook com 16GB RAM e RTX"
+
+  ItemListItem:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+      title:
+        type: "string"
+      price:
+        type: "number"
+        format: "float"
+      currency:
+        type: "string"
+      photos:
+        type: "array"
+        items:
+          type: "string"
+      rating:
+        type: "number"
+        format: "float"
+
+  ItemListResponse:
+    type: "object"
+    properties:
+      items:
+        type: "array"
+        items:
+          $ref: "#/definitions/ItemListItem"
+      pagination:
+        type: "object"
+        properties:
+          offset:
+            type: "integer"
+          limit:
+            type: "integer"
+          total:
+            type: "integer"
+          has_next:
+            type: "boolean"
+          has_prev:
+            type: "boolean"
+
+  ItemDetailResponse:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+      created_at:
+        type: "string"
+      updated_at:
+        type: "string"
+      title:
+        type: "string"
+      price:
+        type: "string"
+      currency:
+        type: "string"
+      photos:
+        type: "array"
+        items:
+          type: "string"
+      category_id:
+        type: "string"
+      seller_id:
+        type: "string"
+      stock:
+        type: "integer"
+      description:
+        type: "string"
+
+  ReviewPayload:
+    type: "object"
+    required:
+      - "author"
+      - "rating"
+    properties:
+      author:
+        type: "string"
+        example: "Taynna"
+      comment:
+        type: "string"
+        example: "Muito bom"
+      rating:
+        type: "number"
+        format: "float"
+        example: 4.5
+
+  ReviewResponse:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+      author:
+        type: "string"
+      comment:
+        type: "string"
+      rating:
+        type: "number"
+        format: "float"
+      item_id:
+        type: "string"
+      created_at:
+        type: "string"
+
+  ReviewSummary:
+    type: "object"
+    properties:
+      average:
+        type: "number"
+        format: "float"
+      count:
+        type: "integer"
+
+  CategoryResponse:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+      name:
+        type: "string"
+
+  SellerLocationResponse:
+    type: "object"
+    properties:
+      city:
+        type: "string"
+      state:
+        type: "string"
+
+  SellerResponse:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+      nickname:
+        type: "string"
+      seller_level:
+        type: "string"
+      official_store:
+        type: "boolean"
+      sales_completed:
+        type: "integer"
+      positive_rating:
+        type: "number"
+        format: "float"
+      location:
+        $ref: "#/definitions/SellerLocationResponse"
+
+  RelatedItemResponse:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+      title:
+        type: "string"
+      price:
+        type: "number"
+        format: "float"
+      currency:
+        type: "string"
+      photos:
+        type: "array"
+        items:
+          type: "string"
+
+  ReviewsBlockResponse:
+    type: "object"
+    properties:
+      summary:
+        $ref: "#/definitions/ReviewSummary"
+      items:
+        type: "array"
+        items:
+          $ref: "#/definitions/ReviewResponse"
+
+  ItemMainResponse:
+    type: "object"
+    properties:
+      item:
+        $ref: "#/definitions/ItemDetailResponse"
+      seller:
+        $ref: "#/definitions/SellerResponse"
+      related_items:
+        type: "array"
+        items:
+          $ref: "#/definitions/RelatedItemResponse"
+      category:
+        $ref: "#/definitions/CategoryResponse"
+      reviews:
+        $ref: "#/definitions/ReviewsBlockResponse"
